@@ -1,0 +1,1 @@
+Update the test to expect 'rgba(0, 0, 0, 0)' instead of 'linear-gradient' or fix the code to return 'linear-gradient'
