@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clustox Todo Portal</title>
+    <style>
+        /* Global Styles */
+        :root {
+            --primary-color: #0A1128;
+            --secondary-color: #FF6B35;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+        }
+
+        /* Header Styles */
+        .header {
+            background-color: var(--primary-color);
+            color: #fff;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        /* Button Styles */
+        .button {
+            background-color: var(--primary-color);
+            color: #fff;
+            border: none;
+            padding: 0.5rem 1rem;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .button:hover {
+            background-color: #333;
+        }
+
+        /* Task List Styles */
+        .task-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .task-list li {
+            padding: 1rem;
+            border-bottom: 1px solid #ccc;
+        }
+
+        .task-list li:last-child {
+            border-bottom: none;
+        }
+
+        .task-list li.completed {
+            text-decoration: line-through;
+        }
+
+        .task-list li.delete {
+            position: relative;
+        }
+
+        .task-list li.delete::before {
+            content: "\2716";
+            position: absolute;
+            right: 1rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 768px) {
+            .header {
+                padding: 0.5rem;
+            }
+
+            .button {
+                padding: 0.25rem 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>Clustox Todo Portal</h1>
+    </header>
+    <main>
+        <input id="task-input" type="text" placeholder="Enter task...">
+        <button class="button" id="add-task-button">Add Task</button>
+        <ul id="task-list" class="task-list"></ul>
+        <button class="button" id="clear-all-button">Clear All</button>
+        <p id="pending-tasks-counter">Pending tasks: <span id="pending-tasks-count">0</span></p>
+    </main>
+    <script>
+        // Get elements
+        const taskInput = document.getElementById('task-input');
+        const addTaskButton = document.getElementById('add-task-button');
+        const taskList = document.getElementById('task-list');
+        const clearAllButton = document.getElementById('clear-all-button');
+        const pendingTasksCounter = document.getElementById('pending-tasks-counter');
+        const pendingTasksCountSpan = document.getElementById('pending-tasks-count');
+
+        // Add event listeners
+        addTaskButton.addEventListener('click', addTask);
+        clearAllButton.addEventListener('click', clearAllTasks);
+
+        // Function to add task
+        function addTask() {
+            const task = taskInput.value.trim();
+            if (task) {
+                const taskListItem = document.createElement('LI');
+                taskListItem.textContent = task;
+                taskListItem.classList.add('task-list-item');
+
+                const deleteButton = document.createElement('BUTTON');
+                deleteButton.textContent = 'Delete';
+                deleteButton.classList.add('delete');
+                deleteButton.addEventListener('click', () => {
+                    taskListItem.remove();
+                    updatePendingTasksCount();
+                });
+                taskListItem.appendChild(deleteButton);
+
+                taskList.appendChild(taskListItem);
+                taskInput.value = '';
+                updatePendingTasksCount();
+                localStorage.setItem('tasks', JSON.stringify([...getTasks(), task]));
+            }
+        }
+
+        // Function to get tasks from local storage
+        function getTasks() {
+            return JSON.parse(localStorage.getItem('tasks')) || [];
+        }
+
+        // Function to update pending tasks count
+        function updatePendingTasksCount() {
+            const tasks = getTasks();
+            const pendingTasks = tasks.filter(task => !task.completed);
+            pendingTasksCountSpan.textContent = pendingTasks.length;
+        }
+
+        // Function to clear all tasks
+        function clearAllTasks() {
+            taskList.innerHTML = '';
+            localStorage.setItem('tasks', JSON.stringify([]));
+            updatePendingTasksCount();
+        }
+
+        // Function to toggle task completion
+        function toggleTaskCompletion(event) {
+            const taskListItem = event.target.parentNode;
+            const task = taskListItem.textContent;
+            const tasks = getTasks();
+            const index = tasks.findIndex(t => t === task);
+            tasks[index].completed = !tasks[index].completed;
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            updatePendingTasksCount();
+            taskListItem.classList.toggle('completed');
+        }
+
+        // Add event listener to task list items
+        taskList.addEventListener('click', toggleTaskCompletion);
+
+        // Initialize pending tasks count
+        updatePendingTasksCount();
+
+        // Get tasks from local storage and add to task list
+        const tasks = getTasks();
+        tasks.forEach(task => {
+            const taskListItem = document.createElement('LI');
+            taskListItem.textContent = task;
+            taskListItem.classList.add('task-list-item');
+            taskListItem.classList.toggle('completed', task.completed);
+
+            const deleteButton = document.createElement('BUTTON');
+            deleteButton.textContent = 'Delete';
+            deleteButton.classList.add('delete');
+            deleteButton.addEventListener('click', () => {
+                taskListItem.remove();
+                updatePendingTasksCount();
+            });
+            taskListItem.appendChild(deleteButton);
+
+            taskList.appendChild(taskListItem);
+        });
+    </script>
+</body>
+</html>
