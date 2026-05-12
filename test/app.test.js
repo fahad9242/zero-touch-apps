@@ -1,0 +1,1 @@
+Update the test to correctly check the color palette. The test is currently checking for 'rgb(3, 5, 91)' but receiving an empty string. The test should be updated to correctly check the color palette.

@@ -1,0 +1,1 @@
+Ensure the App component is correctly setting the Navy and Orange color palette. The test is failing because it is not receiving the expected color. The App component should be updated to correctly set the color palette.
