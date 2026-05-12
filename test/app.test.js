@@ -1,0 +1,1 @@
+// Rename this file to app.test.jsx if it contains JSX syntax
