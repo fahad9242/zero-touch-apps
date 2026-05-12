@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clustox Todo Portal</title>
+    <style>
+        /* Global Styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+        }
+        /* Header Styles */
+        .header {
+            background-color: #0A1128;
+            color: #fff;
+            padding: 1rem;
+            text-align: center;
+        }
+        /* Button Styles */
+        .button {
+            background-color: #FF6B35;
+            color: #fff;
+            border: none;
+            padding: 0.5rem 1rem;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        .button:hover {
+            background-color: #FF6B35;
+            transform: scale(1.1);
+        }
+        /* Task List Styles */
+        .task-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .task-list li {
+            padding: 1rem;
+            border-bottom: 1px solid #ccc;
+        }
+        .task-list li:last-child {
+            border-bottom: none;
+        }
+        .task-list li .task-name {
+            text-decoration: line-through;
+        }
+        .task-list li .delete {
+            float: right;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>Clustox Todo Portal</h1>
+    </header>
+    <main>
+        <input id="task-input" type="text" placeholder="Enter task...">
+        <button class="button" id="add-task-button">Add Task</button>
+        <ul id="task-list" class="task-list"></ul>
+        <button class="button" id="clear-all-button">Clear All</button>
+        <p id="pending-tasks-counter">Pending tasks: <span id="pending-tasks-count">0</span></p>
+    </main>
+    <script>
+        // Get elements
+        const taskInput = document.getElementById('task-input');
+        const addTaskButton = document.getElementById('add-task-button');
+        const taskList = document.getElementById('task-list');
+        const clearAllButton = document.getElementById('clear-all-button');
+        const pendingTasksCounter = document.getElementById('pending-tasks-counter');
+        const pendingTasksCountSpan = document.getElementById('pending-tasks-count');
+
+        // Add event listeners
+        addTaskButton.addEventListener('click', addTask);
+        clearAllButton.addEventListener('click', clearAllTasks);
+
+        // Function to add task
+        function addTask() {
+            const taskName = taskInput.value.trim();
+            if (taskName !== '') {
+                const task = {
+                    name: taskName,
+                    completed: false
+                };
+                saveTask(task);
+                renderTask(task);
+                taskInput.value = '';
+                updatePendingTasksCounter();
+            }
+        }
+
+        // Function to save task to LocalStorage
+        function saveTask(task) {
+            const tasks = getTasksFromLocalStorage();
+            tasks.push(task);
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+        }
+
+        // Function to get tasks from LocalStorage
+        function getTasksFromLocalStorage() {
+            const tasks = localStorage.getItem('tasks');
+            return tasks ? JSON.parse(tasks) : [];
+        }
+
+        // Function to render task
+        function renderTask(task) {
+            const taskListItem = document.createElement('li');
+            taskListItem.innerHTML = `
+                <span class="task-name">${task.name}</span>
+                <button class="delete" data-task-id="${task.id}">Delete</button>
+            `;
+            taskList.appendChild(taskListItem);
+            task.id = taskList.children.length - 1;
+            taskListItem.querySelector('.delete').addEventListener('click', deleteTask);
+        }
+
+        // Function to delete task
+        function deleteTask(event) {
+            const taskId = event.target.dataset.taskId;
+            const tasks = getTasksFromLocalStorage();
+            tasks.splice(taskId, 1);
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            taskList.removeChild(taskList.children[taskId]);
+            updatePendingTasksCounter();
+        }
+
+        // Function to clear all tasks
+        function clearAllTasks() {
+            const tasks = getTasksFromLocalStorage();
+            tasks.forEach(task => {
+                task.completed = true;
+            });
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            taskList.innerHTML = '';
+            updatePendingTasksCounter();
+        }
+
+        // Function to update pending tasks counter
+        function updatePendingTasksCounter() {
+            const tasks = getTasksFromLocalStorage();
+            const pendingTasksCount = tasks.filter(task => !task.completed).length;
+            pendingTasksCountSpan.textContent = pendingTasksCount;
+        }
+
+        // Load tasks from LocalStorage and render them
+        const tasks = getTasksFromLocalStorage();
+        tasks.forEach(task => {
+            renderTask(task);
+        });
+        updatePendingTasksCounter();
+    </script>
+</body>
+</html>
