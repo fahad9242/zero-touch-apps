@@ -65,17 +65,17 @@
         <input id="task-input" type="text" placeholder="Enter task...">
         <button class="button" id="add-task-button">Add Task</button>
         <ul id="task-list" class="task-list"></ul>
-        <button class="button" id="clear-all-button">Clear All</button>
         <p id="pending-tasks-counter">Pending tasks: <span id="pending-tasks-count">0</span></p>
+        <button class="button" id="clear-all-button">Clear All</button>
     </main>
     <script>
         // Get elements
         const taskInput = document.getElementById('task-input');
         const addTaskButton = document.getElementById('add-task-button');
         const taskList = document.getElementById('task-list');
-        const clearAllButton = document.getElementById('clear-all-button');
         const pendingTasksCounter = document.getElementById('pending-tasks-counter');
-        const pendingTasksCountSpan = document.getElementById('pending-tasks-count');
+        const pendingTasksCount = document.getElementById('pending-tasks-count');
+        const clearAllButton = document.getElementById('clear-all-button');
 
         // Add event listeners
         addTaskButton.addEventListener('click', addTask);
@@ -111,49 +111,43 @@
 
         // Function to render task
         function renderTask(task) {
-            const taskListItem = document.createElement('li');
-            taskListItem.innerHTML = `
+            const taskElement = document.createElement('li');
+            taskElement.innerHTML = `
                 <span class="task-name">${task.name}</span>
-                <button class="delete" data-task-id="${task.id}">Delete</button>
+                <button class="delete" onclick="deleteTask(${JSON.stringify(task)})">×</button>
             `;
-            taskList.appendChild(taskListItem);
-            task.id = taskList.children.length - 1;
-            taskListItem.querySelector('.delete').addEventListener('click', deleteTask);
+            taskList.appendChild(taskElement);
+            if (task.completed) {
+                taskElement.classList.add('task-name');
+            }
         }
 
         // Function to delete task
-        function deleteTask(event) {
-            const taskId = event.target.dataset.taskId;
+        function deleteTask(task) {
             const tasks = getTasksFromLocalStorage();
-            tasks.splice(taskId, 1);
-            localStorage.setItem('tasks', JSON.stringify(tasks));
-            taskList.removeChild(taskList.children[taskId]);
-            updatePendingTasksCounter();
+            const index = tasks.findIndex(t => t.name === task.name);
+            if (index !== -1) {
+                tasks.splice(index, 1);
+                localStorage.setItem('tasks', JSON.stringify(tasks));
+                taskList.removeChild(taskList.children[index]);
+                updatePendingTasksCounter();
+            }
         }
 
         // Function to clear all tasks
         function clearAllTasks() {
             const tasks = getTasksFromLocalStorage();
-            tasks.forEach(task => {
-                task.completed = true;
-            });
-            localStorage.setItem('tasks', JSON.stringify(tasks));
-            taskList.innerHTML = '';
-            updatePendingTasksCounter();
+            tasks.forEach(task => deleteTask(task));
         }
 
         // Function to update pending tasks counter
         function updatePendingTasksCounter() {
             const tasks = getTasksFromLocalStorage();
-            const pendingTasksCount = tasks.filter(task => !task.completed).length;
-            pendingTasksCountSpan.textContent = pendingTasksCount;
+            const pendingTasks = tasks.filter(task => !task.completed);
+            pendingTasksCount.textContent = pendingTasks.length;
         }
 
-        // Load tasks from LocalStorage and render them
-        const tasks = getTasksFromLocalStorage();
-        tasks.forEach(task => {
-            renderTask(task);
-        });
+        // Initialize pending tasks counter
         updatePendingTasksCounter();
     </script>
 </body>
